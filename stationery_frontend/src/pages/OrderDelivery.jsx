@@ -1015,56 +1015,6 @@ useEffect(() => {
                 </div>
               </label>
 
-              <label
-                className={`${styles.paymentOptionRow} ${
-                  paymentMethod === 'gpay' ? styles.paymentSelected : ''
-                }`}
-              >
-                <div className={styles.radioVisual}>
-                  <div
-                    className={`${styles.radioOuter} ${
-                      paymentMethod === 'gpay' ? styles.radioOuterActive : ''
-                    }`}
-                  >
-                    {paymentMethod === 'gpay' && (
-                      <div className={styles.radioInner} />
-                    )}
-                  </div>
-                </div>
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  checked={paymentMethod === 'gpay'}
-                  onChange={() => setPaymentMethod('gpay')}
-                  style={{ display: 'none' }}
-                />
-                <div className={styles.paymentOptionInfo}>
-                  <span className={styles.paymentOptionName}>
-                    Pay on Google Pay
-                  </span>
-                  <span className={styles.paymentOptionSub}>
-                    UPI payment
-                  </span>
-                </div>
-              </label>
-
-              {paymentMethod === 'gpay' && (
-                <div className={styles.gpayPreviewCard}>
-                  <div className={styles.qrCodeBox}>
-                    <p style={{ fontSize: 13 }}>
-                      Online Paymenet is temporarily unavailable. Please select Cash on Delivery to continue with your order. We apologize for the inconvenience. 
-                    </p>
-                  </div>
-                  <div className={styles.gpayLogo}>
-                    <span style={{ color: '#4285F4', fontWeight: 800 }}>
-                      G
-                    </span>
-                    <span style={{ color: '#5F6368', fontWeight: 700 }}>
-                      Pay
-                    </span>
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* Coupon */}

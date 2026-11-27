@@ -46,7 +46,7 @@ function App() {
               </Routes>
               {/* Floating Cart Button near bottom-left on shopping pages */}
               <FloatingCart />
-              {/* StatioMart Assistant near bottom-right (automatically excluded on /auth) */}
+              {/* Zyru Mart Assistant near bottom-right (automatically excluded on /auth) */}
               <Chatbot />
             </BrowserRouter>
           </CartProvider>

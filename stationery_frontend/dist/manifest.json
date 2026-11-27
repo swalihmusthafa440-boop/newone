@@ -1,6 +1,6 @@
 {
-  "name": "StatioMart – Premium Stationery",
-  "short_name": "StatioMart",
+  "name": "Zyru Mart – Premium Stationery",
+  "short_name": "Zyru Mart",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F8FAFC",
@@ -8,7 +8,7 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/StatioMart New.jpeg",
+      "src": "/Zyru Mart New.png",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any maskable"

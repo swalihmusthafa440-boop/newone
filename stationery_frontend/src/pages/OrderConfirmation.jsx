@@ -52,7 +52,7 @@ export default function OrderConfirmation() {
           {/* Subtext matching Reference Image */}
           <p className={styles.successSubtext}>
             Thank you for shopping with <br />
-            <strong>STATIOMART</strong>. <br />
+            <strong>Zyru Mart</strong>. <br />
             Your order has been placed and <br />
             will be processed soon.
           </p>

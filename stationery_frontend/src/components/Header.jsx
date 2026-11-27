@@ -176,9 +176,9 @@ export default function Header() {
           {/* Center Brand Logo */}
           <div className={styles.brand} onClick={() => navigate('/')}>
             <div className={styles.logoIcon}>
-              <img src='/StatioMart New.jpeg'/>
+              <img src='/Zyru Mart New.png'/>
             </div>
-            <span className={styles.brandName}>StatioMart</span>
+            <span className={styles.brandName}>Zyru Mart</span>
           </div>
 
           {/* Desktop Links (visible on desktop) */}
@@ -350,9 +350,9 @@ export default function Header() {
             <div className={styles.drawerHeader}>
               <div className={styles.brand} onClick={() => { setDrawerOpen(false); navigate('/') }}>
                 <div className={styles.logoIcon}>
-                  <img src='/StatioMart New.jpeg'/>
+                  <img src='/Zyru Mart New.png'/>
                 </div>
-                <span className={styles.brandName}>StatioMart</span>
+                <span className={styles.brandName}>Zyru Mart</span>
               </div>
 
               <button

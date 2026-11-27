@@ -52,12 +52,12 @@ function Profile() {
           role="button"
         >
           <div className="image">
-            <img src="StatioMart New.jpeg" />
+            <img src="Zyru Mart New.png" />
           </div>
           
           <div className="brandname"/>
           <h1>
-            StatioMart
+            Zyru Mart
           </h1>
         </div>
 

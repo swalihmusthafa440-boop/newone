@@ -40,7 +40,7 @@ export default function Footer() {
               type="button"
               className={styles.brandLogo}
               onClick={() => navigate('/')}
-              aria-label="Go to StatioMart home"
+              aria-label="Go to Zyru Mart home"
             >
               <div className={styles.logoBadge}>
                 <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
@@ -54,7 +54,7 @@ export default function Footer() {
                   <circle cx="20" cy="19" r="3" fill="#F59E0B" />
                 </svg>
               </div>
-              <span className={styles.brandName}>StatioMart</span>
+              <span className={styles.brandName}>Zyru Mart</span>
             </button>
 
             <p className={styles.brandAbout}>
@@ -145,7 +145,7 @@ export default function Footer() {
       <div className={styles.bottomBar}>
         <div className={styles.bottomInner}>
           <p className={styles.copyright}>
-            &copy; {currentYear} <strong>StatioMart</strong>. All rights reserved.
+            &copy; {currentYear} <strong>Zyru Mart</strong>. All rights reserved.
           </p>
 
           <div className={styles.legalLinks}>

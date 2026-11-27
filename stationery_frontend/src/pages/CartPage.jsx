@@ -16,9 +16,9 @@ export default function CartPage() {
 
         <div className={styles.brandGroup} onClick={() => navigate('/')}>
           <div className={styles.brandIcon}>
-            <img src='/StatioMart New.jpeg' />
+            <img src='/Zyru Mart New.png' />
           </div>
-          <span className={styles.brandName}>StatioMart</span>
+          <span className={styles.brandName}>Zyru Mart</span>
         </div>
 
         <button

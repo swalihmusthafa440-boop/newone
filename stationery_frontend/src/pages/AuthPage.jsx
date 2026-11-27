@@ -39,7 +39,7 @@ export default function AuthPage() {
   const handleGoogleSuccess = async (credentialResponse) => {
     try {
       await googleLogin(credentialResponse.credential)
-      toast.success('Welcome to StatioMart!')
+      toast.success('Welcome to Zyru Mart!')
       setShowNotificationOption(true)
     } catch (err) {
       toast.error(
@@ -102,7 +102,7 @@ export default function AuthPage() {
                 <path d="M7 8h14M7 12h10M7 16h12M7 20h8" stroke="white" strokeWidth="2" strokeLinecap="round"/>
               </svg>
             </div>
-            <h1 className={styles.brandName}>StatioMart</h1>
+            <h1 className={styles.brandName}>Zyru Mart</h1>
             <p className={styles.brandTagline}>Premium Stationery, Delivered to Your Door</p>
           </div>
           <div className={styles.features}>
@@ -138,7 +138,7 @@ export default function AuthPage() {
 
             <div className={styles.cardBody}>
               <h2 className={styles.title}>
-                {mode === 'login' ? 'Welcome back!' : 'Join StatioMart'}
+                {mode === 'login' ? 'Welcome back!' : 'Join Zyru Mart'}
               </h2>
               <p className={styles.subtitle}>
                 {mode === 'login' ? 'Sign in to your account to continue' : 'Create your free account today'}

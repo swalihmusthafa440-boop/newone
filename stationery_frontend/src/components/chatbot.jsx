@@ -22,7 +22,7 @@ const INITIAL_WELCOME = {
   id: 'welcome',
   sender: 'bot',
   type: 'greeting',
-  text: '👋 Hi! Welcome to **StatioMart Assistant**!\n\nI can help you search products, manage your cart, check order tracking, and answer FAQs. How can I assist you today?',
+  text: '👋 Hi! Welcome to **Zyru Mart Assistant**!\n\nI can help you search products, manage your cart, check order tracking, and answer FAQs. How can I assist you today?',
   suggestions: ['Show All Pens', 'Show Notebooks', 'Products Under ₹100', 'My Cart', 'My Orders'],
   timestamp: new Date()
 }
@@ -145,7 +145,7 @@ export default function Chatbot() {
   const location = useLocation()
   const { cartItems, addToCart, removeFromCart } = useCart()
   const { isLoggedIn } = useAuth()
-  // EXCLUSION: Do NOT display StatioMart Assistant on Login or Registration page
+  // EXCLUSION: Do NOT display Zyru Mart Assistant on Login or Registration page
   const isAuthPage = location.pathname === '/auth'
 
   const scrollToBottom = useCallback(() => {
@@ -236,7 +236,7 @@ export default function Chatbot() {
           id: Date.now(),
           sender: 'bot',
           type: 'error',
-          text: "I couldn't reach the StatioMart service right now. Please check your connection or try again in a moment.",
+          text: "I couldn't reach the Zyru Mart service right now. Please check your connection or try again in a moment.",
           timestamp: new Date()
         }
       ])
@@ -261,8 +261,8 @@ export default function Chatbot() {
       <button
         className={`${styles.fab} ${open ? styles.fabOpen : ''}`}
         onClick={() => setOpen(!open)}
-        aria-label={open ? 'Close StatioMart Assistant' : 'Open StatioMart Assistant'}
-        title="StatioMart Assistant"
+        aria-label={open ? 'Close Zyru Mart Assistant' : 'Open Zyru Mart Assistant'}
+        title="Zyru Mart Assistant"
       >
         {open ? (
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -280,7 +280,7 @@ export default function Chatbot() {
 
       {/* Chat Window */}
       {open && (
-        <div className={styles.window} role="dialog" aria-label="StatioMart Assistant Window">
+        <div className={styles.window} role="dialog" aria-label="Zyru Mart Assistant Window">
           {/* Header */}
           <div className={styles.header}>
             <div className={styles.headerLeft}>
@@ -290,7 +290,7 @@ export default function Chatbot() {
                 </svg>
               </div>
               <div>
-                <p className={styles.headerName}>StatioMart Assistant</p>
+                <p className={styles.headerName}>Zyru Mart Assistant</p>
                 <p className={styles.headerStatus}>
                   <span className={styles.statusDot} />
                   Live Shopping & Support

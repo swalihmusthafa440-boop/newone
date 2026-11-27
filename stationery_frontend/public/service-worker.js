@@ -5,8 +5,8 @@ self.addEventListener('push', function (event) {
 
   const options = {
     body: data.body,
-    icon: '/StatioMart New.jpeg',
-    badge: '/StatioMart New.jpeg',
+    icon: '/Zyru Mart New.png',
+    badge: '/Zyru Mart New.png',
     data: {
       url: data.url || '/'
     }
@@ -14,7 +14,7 @@ self.addEventListener('push', function (event) {
 
   event.waitUntil(
     self.registration.showNotification(
-      data.title || 'StatioMart',
+      data.title || 'Zyru Mart',
       options
     )
   );

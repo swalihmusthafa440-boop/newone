@@ -6,8 +6,8 @@ const policies = {
     title: 'Terms & Conditions',
     updated: '5 November 2026',
     sections: [
-      ['1. About StatioMart', 'StatioMart is a multi-store online marketplace that helps customers discover participating local shops and place orders through the platform. The relevant shop is responsible for the products it lists and fulfils, while StatioMart provides the marketplace and related platform features.'],
-      ['2. Acceptance and eligibility', 'By accessing or using StatioMart, you agree to these terms. You must provide accurate information and be legally capable of entering into a purchase transaction. If you do not agree, do not use the platform.'],
+      ['1. About Zyru Mart', 'Zyru Mart is a multi-store online marketplace that helps customers discover participating local shops and place orders through the platform. The relevant shop is responsible for the products it lists and fulfils, while Zyru Mart provides the marketplace and related platform features.'],
+      ['2. Acceptance and eligibility', 'By accessing or using Zyru Mart, you agree to these terms. You must provide accurate information and be legally capable of entering into a purchase transaction. If you do not agree, do not use the platform.'],
       ['3. Accounts and security', 'Keep your login credentials confidential and notify us if you suspect unauthorized access. You are responsible for activity carried out through your account, except where applicable law provides otherwise.'],
       ['4. Product information and prices', 'Products, descriptions, images, prices and stock information are supplied by participating shops and may change. Product images are illustrative. The price and charges shown at checkout before you place an order are the amounts applicable to that order, subject to correction of genuine errors and applicable law.'],
       ['5. Orders and confirmation', 'Submitting an order is a request to purchase. The relevant shop must accept or confirm the order. You can view available status updates in My Orders. A shop may reject an order where an item is unavailable or fulfilment is not possible; any amount paid for an unfulfilled order will be handled in accordance with applicable law and the refund policy.'],
@@ -57,7 +57,7 @@ const policies = {
       ['1. Customer cancellation', 'You may request cancellation through the order page or customer support. Whether cancellation can be completed depends on the order status and whether the shop has started preparing or dispatching the order.'],
       ['2. After shop confirmation', 'After a shop confirms and begins processing an order, cancellation may be limited. Contact support as soon as possible. Your rights under applicable law remain unaffected.'],
       ['3. Shop cancellation', 'A shop may need to cancel if an item is unavailable or fulfilment is not possible. You will be informed and any amount paid for an unfulfilled order will be handled under applicable law.'],
-      ['4. Charges', 'Currently, StatioMart does not charge any additional fee for order cancellations.Cancellation requests will be handled based on the current order status and whether order preparation or delivery arrangements have already started.'],
+      ['4. Charges', 'Currently, Zyru Mart does not charge any additional fee for order cancellations.Cancellation requests will be handled based on the current order status and whether order preparation or delivery arrangements have already started.'],
     ],
   },
 
@@ -95,10 +95,10 @@ const policies = {
   },
 
   'about-us': {
-    title: 'About StatioMart',
+    title: 'About Zyru Mart',
     updated: '5 November 2026',
     sections: [
-      ['Our platform', 'StatioMart is a multi-store shopping platform designed to connect customers with participating local shops. Customers can discover shops, browse products, place orders and view available order updates.'],
+      ['Our platform', 'Zyru Mart is a multi-store shopping platform designed to connect customers with participating local shops. Customers can discover shops, browse products, place orders and view available order updates.'],
       ['Our mission', 'Our goal is to make local shopping more convenient and accessible while helping participating shops serve customers through an online platform.'],
     ],
   },
@@ -197,10 +197,10 @@ export default function LegalPages() {
     <main className="legal-page">
       <article className="legal-card">
         <Link className="legal-back" to="/">
-          ← Back to StatioMart
+          ← Back to Zyru Mart
         </Link>
 
-        <p className="legal-eyebrow">STATIOMART • INFORMATION</p>
+        <p className="legal-eyebrow">Zyru Mart • INFORMATION</p>
         <h1>{page.title}</h1>
         <p className="legal-updated">
           Last updated: {page.updated}
@@ -217,7 +217,7 @@ export default function LegalPages() {
 
         <div className="legal-help">
           <strong>Need help?</strong>
-          <p>Contact StatioMart support at [swalihmusthafa440@gmail.com].</p>
+          <p>Contact Zyru Mart support at [swalihmusthafa440@gmail.com].</p>
         </div>
       </article>
     </main>

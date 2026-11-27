@@ -9,9 +9,9 @@
   "icons": [
     {
       "src": "/Zyru Mart New.png",
-      "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
+      "sizes": "400x400",
+      "type": "image/png",
+      "purpose": "any "
     }
   ]
 }

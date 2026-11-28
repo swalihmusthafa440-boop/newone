@@ -8,6 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / 'stationery_backend' / '.env')
 
+
 try:
     from decouple import config
 except ImportError:
@@ -95,6 +96,16 @@ else:
         }
     }
 
+
+NEON_DATABASE_URL = config("NEON_DATABASE_URL", default="")
+
+if NEON_DATABASE_URL:
+    DATABASES["neon_sync"] = dj_database_url.parse(
+        NEON_DATABASE_URL,
+        conn_max_age=600,
+        ssl_require=True
+    )
+
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
@@ -118,6 +129,7 @@ CLOUDINARY_STORAGE = {
 }
 
 if os.getenv("USE_CLOUDINARY", "False").lower() == "true":
+    
     STORAGES = {
         "default": {
             "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",

@@ -31,13 +31,13 @@ def calculate_distance_meters(lat1, lon1, lat2, lon2):
 
 def calculate_delivery_charge(distance_meters):
 
-    if distance_meters <= 350:
+    if distance_meters <= 1000:
         return Decimal('0.00')
 
-    elif distance_meters <= 700:
+    elif distance_meters <= 1400:
         return Decimal('2.00')
 
-    elif distance_meters <= 1000:
+    elif distance_meters <= 1700:
         return Decimal('4.00')
 
     else:

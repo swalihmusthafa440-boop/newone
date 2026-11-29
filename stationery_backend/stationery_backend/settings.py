@@ -6,7 +6,10 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-load_dotenv(BASE_DIR / 'stationery_backend' / '.env')
+ENV_PATH = BASE_DIR / 'stationery_backend' / '.env'
+IS_PRODUCTION_ENV = bool(os.environ.get('DATABASE_URL') or os.environ.get('RENDER'))
+if ENV_PATH.exists():
+    load_dotenv(ENV_PATH, override=not IS_PRODUCTION_ENV)
 
 
 try:
@@ -21,9 +24,20 @@ except ImportError:
                 return val
         return val
 
-SECRET_KEY = config('SECRET_KEY', default='django-dev-key')
-DEBUG = config('DEBUG', default=True, cast=bool)
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1').split(',')
+
+SECRET_KEY = config('SECRET_KEY')
+
+DEBUG = config('DEBUG', default=False, cast=bool)
+
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in config(
+        'ALLOWED_HOSTS',
+        default='localhost,127.0.0.1'
+    ).split(',')
+    if host.strip()
+]
+
 
 
 INSTALLED_APPS = [
@@ -163,6 +177,8 @@ CORS_ALLOWED_ORIGINS = [
     'http://127.0.0.1:5173',
     'http://127.0.0.1:3000',
     "https://newone-eqw.pages.dev",
+    "https://zyrumart.store",
+    "https://www.zyrumart.store",
 ]
 CORS_ALLOW_CREDENTIALS = True
 

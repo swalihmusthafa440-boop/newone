@@ -10,6 +10,7 @@ import OrderDelivery from './pages/OrderDelivery'
 import OrderConfirmation from './pages/OrderConfirmation'
 import OrderHistory from './pages/OrderHistory'
 import AuthPage from './pages/AuthPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import AdminDashboard from './pages/AdminDashboard'
 import NotFound from './pages/NotFound'
 import Chatbot from './components/chatbot'
@@ -36,6 +37,7 @@ function App() {
                 <Route path="/order-confirmation/:orderId" element={<OrderConfirmation />} />
                 <Route path="/orders" element={<OrderHistory />} />
                 <Route path="/auth" element={<AuthPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="*" element={<NotFound />} />
                 <Route path='/accountpage' element={<Accountpage/>}/>

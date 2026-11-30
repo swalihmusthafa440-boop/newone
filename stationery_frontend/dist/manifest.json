@@ -1,5 +1,5 @@
 {
-  "name": "Zyru Mart – Premium Stationery",
+  "name": "Zyru Mart ",
   "short_name": "Zyru Mart",
   "start_url": "/",
   "display": "standalone",
@@ -11,7 +11,7 @@
       "src": "/Zyru Mart New.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any "
     }
   ]
 }

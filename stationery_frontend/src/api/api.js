@@ -26,7 +26,10 @@ api.interceptors.response.use(
       !originalRequest._retry &&
       !url.includes('/auth/login') &&
       !url.includes('/auth/register') &&
-      !url.includes('/auth/token/refresh')
+      !url.includes('/auth/token/refresh') &&
+      !url.includes('/auth/forgot-password') &&
+      !url.includes('/auth/verify-security-answers') &&
+      !url.includes('/auth/reset-password')
     ) {
       const refresh = localStorage.getItem('stationery_refresh_token')
       if (refresh) {
@@ -63,6 +66,12 @@ export const registerUser = (data) => api.post('/auth/register/', data)
 export const refreshToken = (refresh) => api.post('/auth/token/refresh/', { refresh })
 export const getProfile = () => api.get('/auth/profile/')
 export const updateProfile = (data) => api.patch('/auth/profile/', data)
+export const getSecurityQuestions = () => api.get('/auth/security-questions/')
+export const setupSecurityQuestions = (data) => api.post('/auth/security-questions/setup/', data)
+export const forgotPassword = (identifier) => api.post('/auth/forgot-password/', { identifier })
+export const verifySecurityAnswers = (identifier, answers) =>
+  api.post('/auth/verify-security-answers/', { identifier, answers })
+export const resetPassword = (data) => api.post('/auth/reset-password/', data)
 export const getReviews = (productId) => api.get(`/products/${productId}/reviews/`)
 export const addReview = (productId, data) => api.post(`/products/${productId}/reviews/`, data)
 export const validateCoupon = (code, order_amount = 0) => api.post('/coupons/validate/', { code, order_amount })

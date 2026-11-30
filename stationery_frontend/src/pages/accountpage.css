@@ -234,6 +234,198 @@
   color: #616a7c;
   font-size: 18px;
 }
+
+/* ==============================
+   SECURITY QUESTIONS & RECOVERY
+============================== */
+
+.security-card {
+  width: calc(100% - 48px);
+  margin: 22px auto 0;
+  padding: 24px;
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--border, #e4e9f1);
+  border-radius: 17px;
+  box-shadow: 0 4px 16px rgba(20, 45, 90, 0.04);
+}
+
+.security-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.security-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.security-icon {
+  font-size: 24px;
+  color: var(--primary, #0070f3);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.security-header h3 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text, #10256f);
+}
+
+.security-header p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary, #64748b);
+}
+
+.security-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.security-badge-ok {
+  background: var(--success-light, #ecfdf5);
+  color: var(--success, #10b981);
+}
+
+.security-badge-warn {
+  background: var(--warning-light, #fffbeb);
+  color: var(--warning, #d97706);
+}
+
+.security-loading {
+  color: var(--text-secondary, #64748b);
+  font-size: 14px;
+}
+
+.security-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mobile-form {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.mobile-form .security-input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.mobile-save-btn {
+  width: auto !important;
+  padding: 11px 22px !important;
+}
+
+.security-question-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.security-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary, #475569);
+}
+
+.security-select,
+.security-input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  font-size: 14px;
+  background: var(--input-bg, #ffffff);
+  color: var(--text, #0f172a);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.security-select:focus,
+.security-input:focus {
+  border-color: var(--primary, #0070f3);
+  box-shadow: 0 0 0 3px var(--primary-light, #ebf5ff);
+  outline: none;
+}
+
+.security-password-wrap {
+  position: relative;
+}
+
+.security-password-wrap .security-input {
+  padding-right: 44px;
+}
+
+.security-password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0;
+  line-height: 1;
+}
+
+.security-submit-btn {
+  width: 100%;
+  padding: 12px 18px;
+  background: var(--primary, #0070f3);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.security-submit-btn:hover:not(:disabled) {
+  background: var(--primary-hover, #005bd4);
+  transform: translateY(-1px);
+}
+
+.security-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.security-alert {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.security-alert-error {
+  background: var(--error-light, #fef2f2);
+  color: var(--error, #ef4444);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.security-alert-success {
+  background: var(--success-light, #ecfdf5);
+  color: var(--success, #10b981);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
 /* ==============================
    TABLET
 ============================== */
@@ -360,7 +552,14 @@
     font-size: 11px;
   }
 
-  /* Logout */
+  /* Logout & Security */
+
+  .security-card {
+    width: 100%;
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: 13px;
+  }
 
   .logout-card {
     width: 100%;

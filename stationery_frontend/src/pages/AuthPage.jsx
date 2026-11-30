@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import styles from './AuthPage.module.css'
-import {  useLocation } from 'react-router-dom'
 import { GoogleLogin } from '@react-oauth/google'
 import { enablePushNotifications } from '../utils/pushNotifications'
 
@@ -200,6 +199,13 @@ export default function AuthPage() {
                     </button>
                   </div>
                   {errors.password && <p className={styles.err}>{errors.password}</p>}
+                  {mode === 'login' && (
+                    <div className={styles.forgotWrap}>
+                      <Link to="/forgot-password" className={styles.forgotLink}>
+                        Forgot Password?
+                      </Link>
+                    </div>
+                  )}
                 </div>
 
                 {mode === 'register' && (

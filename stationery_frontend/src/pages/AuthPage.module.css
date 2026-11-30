@@ -105,6 +105,22 @@
 .inputError:focus { box-shadow: 0 0 0 3px var(--error-light) !important; }
 .err { font-size: 0.78rem; color: var(--error); font-weight: 500; }
 
+.forgotWrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+.forgotLink {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primary);
+  transition: opacity var(--transition);
+}
+.forgotLink:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}
+
 .passwordWrap { position: relative; }
 .passwordWrap .input { padding-right: 44px; }
 .passwordToggle {

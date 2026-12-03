@@ -94,6 +94,10 @@ class Order(models.Model):
     discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     delivery_charge = models.DecimalField(max_digits=10,decimal_places=2,default=0)
     delivery_distance_meters = models.PositiveIntegerField(default=0)
+    product_subtotal = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    free_delivery_discount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    delivery_mode_snapshot = models.CharField(max_length=20, blank=True, default='')
+    delivery_settings_snapshot = models.JSONField(default=dict, blank=True)
     notification_email = models.EmailField(blank=True,null=True)
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -303,4 +307,230 @@ class PushSubscription(models.Model):
 
     def __str__(self):
         return f"Push subscription - {self.user}"
+
+
+def default_delivery_slabs():
+    """Return default distance-based delivery slabs for Zyru Mart shops."""
+    return [
+        {'max_distance_meters': 1000, 'charge': '10.00'},
+        {'max_distance_meters': 2500, 'charge': '15.00'},
+    ]
+
+
+class StoreDeliverySettings(models.Model):
+    """Per-store delivery configuration and cancellation rules."""
+
+    DELIVERY_MODE_CHOICES = [
+        ('distance_based', 'Distance-Based Delivery Charge'),
+        ('fixed', 'Fixed Delivery Charge'),
+    ]
+
+    store = models.OneToOneField(
+        'auth_api.Store',
+        on_delete=models.CASCADE,
+        related_name='delivery_settings',
+    )
+    delivery_enabled = models.BooleanField(default=True)
+    delivery_mode = models.CharField(
+        max_length=20,
+        choices=DELIVERY_MODE_CHOICES,
+        default='distance_based',
+    )
+    fixed_delivery_charge = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('10.00'),
+    )
+    delivery_slabs = models.JSONField(default=default_delivery_slabs)
+    free_delivery_enabled = models.BooleanField(default=True)
+    free_delivery_distance_meters = models.PositiveIntegerField(default=350)
+    free_delivery_min_order_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('300.00'),
+    )
+    minimum_order_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('50.00'),
+    )
+    distance_min_order_threshold_meters = models.PositiveIntegerField(default=1000)
+    distance_based_min_order_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('100.00'),
+    )
+    max_delivery_distance_meters = models.PositiveIntegerField(default=2500)
+    extra_charge_per_km_enabled = models.BooleanField(default=False)
+    extra_charge_per_km = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('0.00'),
+    )
+    allow_cancellation_after_confirmation = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    @classmethod
+    def get_or_create_for_store(cls, store):
+        obj, _ = cls.objects.get_or_create(store=store)
+        return obj
+
+    def to_snapshot(self):
+        return {
+            'delivery_enabled': self.delivery_enabled,
+            'delivery_mode': self.delivery_mode,
+            'fixed_delivery_charge': str(self.fixed_delivery_charge),
+            'delivery_slabs': self.delivery_slabs,
+            'free_delivery_enabled': self.free_delivery_enabled,
+            'free_delivery_distance_meters': self.free_delivery_distance_meters,
+            'free_delivery_min_order_amount': str(self.free_delivery_min_order_amount),
+            'minimum_order_amount': str(self.minimum_order_amount),
+            'distance_min_order_threshold_meters': self.distance_min_order_threshold_meters,
+            'distance_based_min_order_amount': str(self.distance_based_min_order_amount),
+            'max_delivery_distance_meters': self.max_delivery_distance_meters,
+            'extra_charge_per_km_enabled': self.extra_charge_per_km_enabled,
+            'extra_charge_per_km': str(self.extra_charge_per_km),
+        }
+
+    def __str__(self):
+        return f"DeliverySettings({self.store.name})"
+
+
+class OrderCancellation(models.Model):
+    """Tracks order cancellation requests, approvals, and full history."""
+
+    STATUS_CHOICES = [
+        ('requested', 'Requested'),
+        ('approved', 'Approved'),
+        ('rejected', 'Rejected'),
+        ('completed', 'Completed'),
+    ]
+    INITIATOR_ROLES = [
+        ('customer', 'Customer'),
+        ('shop_owner', 'Shop Owner'),
+        ('admin', 'Admin'),
+    ]
+
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name='cancellations',
+    )
+    initiated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='initiated_cancellations',
+    )
+    initiator_role = models.CharField(
+        max_length=20,
+        choices=INITIATOR_ROLES,
+        default='customer',
+    )
+    reason = models.TextField()
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='completed',
+    )
+    review_note = models.TextField(blank=True, default='')
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='reviewed_cancellations',
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Cancellation #{self.id} for Order #{self.order_id} ({self.status})"
+
+
+class RefundRequest(models.Model):
+    """Tracks customer refund requests and admin/shop owner processing."""
+
+    REASON_CHOICES = [
+        ('damaged', 'Damaged Product'),
+        ('incorrect', 'Incorrect Product'),
+        ('missing', 'Missing Product'),
+        ('cancelled_prepaid', 'Cancelled Prepaid Order'),
+        ('other', 'Other'),
+    ]
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('approved', 'Approved'),
+        ('processing', 'Processing'),
+        ('completed', 'Completed'),
+        ('rejected', 'Rejected'),
+    ]
+
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name='refunds',
+    )
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='refund_requests',
+    )
+    reason_category = models.CharField(max_length=30, choices=REASON_CHOICES)
+    description = models.TextField()
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    payment_method = models.CharField(max_length=20, default='cod')
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='pending',
+    )
+    admin_note = models.TextField(blank=True, default='')
+    processed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='processed_refunds',
+    )
+    processed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Refund #{self.id} for Order #{self.order_id} ({self.status})"
+
+
+class PolicyDocument(models.Model):
+    """Editable platform policy pages managed by Admin."""
+
+    slug = models.SlugField(max_length=80, unique=True)
+    title = models.CharField(max_length=200)
+    sections = models.JSONField(default=list)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='updated_policies',
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['slug']
+
+    def __str__(self):
+        return f"{self.title} ({self.slug})"
+
 

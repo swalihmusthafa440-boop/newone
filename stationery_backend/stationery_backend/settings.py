@@ -209,6 +209,7 @@ SIMPLE_JWT = {
     'BLACKLIST_AFTER_ROTATION': False,
 }
 GOOGLE_CLIENT_ID = "865804327260-bqh3lni4e36sdmfctuskd0280lahr4k4.apps.googleusercontent.com"
+GOOGLE_MAPS_API_KEY = config('GOOGLE_MAPS_API_KEY', default='')
 
 
 WHATSAPP_ACCESS_TOKEN = os.environ.get(

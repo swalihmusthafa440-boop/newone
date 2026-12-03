@@ -4,7 +4,9 @@ from rest_framework.response import Response
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
 from rest_framework.exceptions import PermissionDenied
-from .models import Address, Order, Coupon
+from decimal import Decimal
+from django.utils import timezone
+from .models import Address, Order, Coupon, OrderCancellation, StoreDeliverySettings
 from .serializers import AddressSerializer, OrderCreateSerializer, OrderDetailSerializer, CouponSerializer
 from django.db import transaction
 from whatsapp.services import send_order_notification
@@ -14,14 +16,9 @@ from rest_framework.views import APIView
 from .models import PushSubscription
 from .push import send_push_notification
 from products.models import Product
-
-from .serializers import (
-    calculate_distance_meters,
-    calculate_delivery_charge
-)
+from .delivery_service import DeliveryError, calculate_delivery_quote
 
 logger = logging.getLogger(__name__)
-
 
 
 @api_view(['POST'])
@@ -29,6 +26,7 @@ logger = logging.getLogger(__name__)
 def delivery_charge_preview(request):
     latitude = request.data.get('latitude')
     longitude = request.data.get('longitude')
+    items_payload = request.data.get('items')
     product_ids = request.data.get('product_ids')
 
     if latitude is None or longitude is None:
@@ -37,58 +35,87 @@ def delivery_charge_preview(request):
             status=400
         )
 
-    if not isinstance(product_ids, list) or not product_ids:
+    # Support items=[{product_id, quantity}] (authoritative) or legacy product_ids
+    qty_by_id = {}
+    if isinstance(items_payload, list) and items_payload:
+        for entry in items_payload:
+            if not isinstance(entry, dict) or 'product_id' not in entry:
+                return Response({'error': 'Invalid items payload.'}, status=400)
+            try:
+                pid = int(entry['product_id'])
+                qty = int(entry.get('quantity', 1))
+                if qty <= 0:
+                    return Response({'error': 'Item quantity must be greater than zero.'}, status=400)
+                qty_by_id[pid] = qty_by_id.get(pid, 0) + qty
+            except (TypeError, ValueError):
+                return Response({'error': 'Invalid item ID or quantity.'}, status=400)
+    elif isinstance(product_ids, list) and product_ids:
+        for pid in product_ids:
+            try:
+                ipid = int(pid)
+                qty_by_id[ipid] = qty_by_id.get(ipid, 0) + 1
+            except (TypeError, ValueError):
+                return Response({'error': 'Invalid product ID.'}, status=400)
+    else:
         return Response(
-            {'error': 'Product IDs are required.'},
+            {'error': 'Cart items are required.'},
             status=400
         )
 
-    try:
-        products = Product.objects.filter(
-            id__in=product_ids,
+    products = list(
+        Product.objects.filter(
+            id__in=list(qty_by_id.keys()),
             is_active=True
         ).select_related('store')
+    )
 
-        if products.count() != len(set(product_ids)):
-            return Response(
-                {'error': 'One or more products are unavailable.'},
-                status=400
-            )
-
-        stores = {p.store_id for p in products}
-
-        if None in stores or len(stores) != 1:
-            return Response(
-                {'error': 'Products must belong to one store.'},
-                status=400
-            )
-
-        store = products[0].store
-
-        if store.latitude is None or store.longitude is None:
-            return Response(
-                {'error': 'Store location is not configured.'},
-                status=400
-            )
-
-        distance = calculate_distance_meters(
-            store.latitude,
-            store.longitude,
-            latitude,
-            longitude
-        )
-
-        charge = calculate_delivery_charge(distance)
-
-        return Response({
-            'delivery_charge': str(charge)
-        })
-
-    except (ValueError, TypeError):
+    if len(products) != len(qty_by_id):
         return Response(
-            {'error': 'Invalid location coordinates.'},
+            {'error': 'One or more products are unavailable.'},
             status=400
         )
+
+    stores = {p.store_id for p in products}
+    if None in stores or len(stores) != 1:
+        return Response(
+            {'error': 'Products must belong to one store.'},
+            status=400
+        )
+
+    store = products[0].store
+    product_subtotal = sum(
+        Decimal(str(p.price)) * qty_by_id[p.id]
+        for p in products
+    ).quantize(Decimal('0.01'))
+
+    try:
+        quote = calculate_delivery_quote(
+            store=store,
+            product_subtotal=product_subtotal,
+            customer_lat=latitude,
+            customer_lng=longitude,
+        )
+    except DeliveryError as exc:
+        return Response(
+            {
+                'error': exc.message,
+                'code': exc.code,
+                'distance_meters': exc.distance_meters,
+            },
+            status=400,
+        )
+
+    return Response({
+        'eligible': True,
+        'product_subtotal': str(product_subtotal),
+        'distance_meters': quote['distance_meters'],
+        'distance_km': quote['distance_km'],
+        'delivery_charge': str(quote['delivery_charge']),
+        'base_delivery_charge': str(quote['base_delivery_charge']),
+        'free_delivery_discount': str(quote['free_delivery_discount']),
+        'free_delivery_reason': quote['free_delivery_reason'],
+        'delivery_mode': quote['delivery_mode'],
+    })
 
 
 
@@ -148,9 +175,9 @@ class OrderListCreateView(generics.ListCreateAPIView):
         user = self.request.user
 
         queryset = Order.objects.select_related(
-            "address", "coupon", "store"
+            "address", "coupon", "store", "store__delivery_settings"
         ).prefetch_related(
-            "items__product"
+            "items__product", "cancellations", "refunds"
         ).order_by("-created_at")
 
         if not user.is_authenticated:
@@ -220,9 +247,9 @@ class OrderDetailView(generics.RetrieveUpdateAPIView):
         user = self.request.user
     
         queryset = Order.objects.select_related(
-            "address", "coupon", "store"
+            "address", "coupon", "store", "store__delivery_settings"
         ).prefetch_related(
-            "items__product"
+            "items__product", "cancellations", "refunds"
         )
     
         if not user.is_authenticated:
@@ -296,8 +323,23 @@ class OrderDetailView(generics.RetrieveUpdateAPIView):
 
         # Customer can cancel their own pending order
         if instance.user == request.user and instance.status == 'pending' and new_status == 'cancelled':
-            instance.status = 'cancelled'
-            instance.save()
+            reason = (request.data.get('reason') or 'Cancelled by customer before processing').strip()
+            with transaction.atomic():
+                instance.status = 'cancelled'
+                instance.save(update_fields=['status', 'updated_at'])
+                for item in instance.items.select_related('product').all():
+                    if item.product:
+                        item.product.stock += item.quantity
+                        item.product.save(update_fields=['stock'])
+                OrderCancellation.objects.create(
+                    order=instance,
+                    initiated_by=request.user,
+                    initiator_role='customer',
+                    reason=reason,
+                    status='completed',
+                    reviewed_by=request.user,
+                    reviewed_at=timezone.now(),
+                )
             return Response(OrderDetailSerializer(instance).data)
 
         return Response({'error': 'You do not have permission to update this order status.'}, status=403)

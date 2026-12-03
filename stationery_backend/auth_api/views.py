@@ -51,7 +51,9 @@ def get_tokens_for_user(user):
 
 def user_data(user):
     profile = UserSecurityProfile.objects.filter(user=user).first()
+    role_obj = UserRole.objects.filter(user=user).first()
     has_security_questions = UserSecurityQuestion.objects.filter(user=user).count() == 3
+    role_name = role_obj.role if role_obj else ('admin' if user.is_superuser else 'customer')
     return {
         'id': user.id,
         'username': user.username,
@@ -59,6 +61,8 @@ def user_data(user):
         'first_name': user.first_name,
         'last_name': user.last_name,
         'is_staff': user.is_staff,
+        'is_superuser': user.is_superuser,
+        'role': role_name,
         'mobile_number': profile.mobile_number if profile else '',
         'has_security_questions': has_security_questions,
     }

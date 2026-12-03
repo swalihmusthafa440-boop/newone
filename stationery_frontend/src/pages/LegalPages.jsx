@@ -1,5 +1,15 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { getPolicy } from '../api/api'
 import './LegalPages.css'
+
+const MANAGED_POLICY_SLUGS = new Set([
+  'terms-and-conditions',
+  'privacy-policy',
+  'return-refund',
+  'cancellation',
+  'shipping-delivery',
+])
 
 const policies = {
   'terms-and-conditions': {
@@ -179,7 +189,58 @@ const policies = {
 
 export default function LegalPages() {
   const { slug } = useParams()
-  const page = policies[slug]
+  const fallbackPage = policies[slug]
+  const [remotePage, setRemotePage] = useState(null)
+  const [loading, setLoading] = useState(MANAGED_POLICY_SLUGS.has(slug))
+
+  useEffect(() => {
+    let active = true
+    setRemotePage(null)
+    if (!MANAGED_POLICY_SLUGS.has(slug)) {
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    getPolicy(slug)
+      .then((res) => {
+        if (active && res.data) {
+          setRemotePage(res.data)
+        }
+      })
+      .catch(() => {
+        // Use fallback content if backend request fails
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [slug])
+
+  const page = remotePage
+    ? {
+        title: remotePage.title,
+        updated: remotePage.updated_at
+          ? new Date(remotePage.updated_at).toLocaleDateString('en-IN', {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            })
+          : fallbackPage?.updated || '',
+        sections: remotePage.sections || [],
+      }
+    : fallbackPage
+
+  if (loading && !page) {
+    return (
+      <main className="legal-page">
+        <div className="legal-card">
+          <p>Loading policy...</p>
+        </div>
+      </main>
+    )
+  }
 
   if (!page) {
     return (
@@ -217,7 +278,7 @@ export default function LegalPages() {
 
         <div className="legal-help">
           <strong>Need help?</strong>
-          <p>Contact Zyru Mart support at [swalihmusthafa440@gmail.com].</p>
+          <p>For questions about orders, delivery, or policies, please use the support options in your Zyru Mart account.</p>
         </div>
       </article>
     </main>

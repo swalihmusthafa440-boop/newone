@@ -420,6 +420,28 @@ function Profile() {
               )}
             </section>
 
+            {/* Policies & Information */}
+            <section className="account-security-card" style={{ marginBottom: 16 }}>
+              <h3 style={{ marginTop: 0, marginBottom: 10 }}>Policies &amp; Delivery Information</h3>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                <button type="button" className="security-submit-btn" style={{ width: 'auto', padding: '8px 14px' }} onClick={() => navigate('/policies/shipping-delivery')}>
+                  Delivery Information
+                </button>
+                <button type="button" className="security-submit-btn" style={{ width: 'auto', padding: '8px 14px' }} onClick={() => navigate('/policies/privacy-policy')}>
+                  Privacy Policy
+                </button>
+                <button type="button" className="security-submit-btn" style={{ width: 'auto', padding: '8px 14px' }} onClick={() => navigate('/policies/terms-and-conditions')}>
+                  Terms &amp; Conditions
+                </button>
+                <button type="button" className="security-submit-btn" style={{ width: 'auto', padding: '8px 14px' }} onClick={() => navigate('/policies/cancellation')}>
+                  Cancellation Policy
+                </button>
+                <button type="button" className="security-submit-btn" style={{ width: 'auto', padding: '8px 14px' }} onClick={() => navigate('/policies/return-refund')}>
+                  Refund Policy
+                </button>
+              </div>
+            </section>
+
             {/* Logout */}
             <button className="logout-card" onClick={handleLogout}>
               <span className="logout-icon">

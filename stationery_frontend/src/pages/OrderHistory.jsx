@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getOrders, updateOrderStatus } from '../api/api'
+import { getOrders, cancelOrder, createRefundRequest } from '../api/api'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import Header from '../components/Header'
@@ -55,26 +55,68 @@ export default function OrderHistory() {
   const [loading, setLoading] = useState(true)
   const [expanded, setExpanded] = useState(null)
   const [cancellingId, setCancellingId] = useState(null)
+  const [cancelTarget, setCancelTarget] = useState(null)
+  const [cancelReason, setCancelReason] = useState('')
+  const [refundTarget, setRefundTarget] = useState(null)
+  const [refundForm, setRefundForm] = useState({ reason_category: 'damaged', description: '', amount: '' })
+  const [submittingRefund, setSubmittingRefund] = useState(false)
 
-  useEffect(() => {
-    if (!isLoggedIn) { navigate('/auth'); return }
+  const reloadOrders = () => {
     getOrders()
       .then(res => setOrders(normalizeArray(res?.data)))
       .catch(() => { setOrders([]) })
       .finally(() => setLoading(false))
+  }
+
+  useEffect(() => {
+    if (!isLoggedIn) { navigate('/auth'); return }
+    reloadOrders()
   }, [isLoggedIn, navigate])
 
-  const handleCancelOrder = async (orderId) => {
-    if (!window.confirm(`Are you sure you want to cancel Order #${orderId}?`)) return
-    setCancellingId(orderId)
+  const handleCancelSubmit = async (e) => {
+    e.preventDefault()
+    if (!cancelTarget) return
+    if (!cancelReason.trim()) {
+      toast.error('Please enter a cancellation reason.')
+      return
+    }
+    setCancellingId(cancelTarget.id)
     try {
-      await updateOrderStatus(orderId, 'cancelled')
-      setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: 'cancelled' } : o))
-      toast.success(`Order #${orderId} has been cancelled.`)
+      const res = await cancelOrder(cancelTarget.id, cancelReason.trim())
+      toast.success(res.data?.detail || `Order #${cancelTarget.id} updated.`)
+      setCancelTarget(null)
+      setCancelReason('')
+      reloadOrders()
     } catch (err) {
       toast.error(err.response?.data?.error || 'Failed to cancel order.')
     } finally {
       setCancellingId(null)
+    }
+  }
+
+  const handleRefundSubmit = async (e) => {
+    e.preventDefault()
+    if (!refundTarget) return
+    if (!refundForm.description.trim()) {
+      toast.error('Please describe the issue for your refund request.')
+      return
+    }
+    setSubmittingRefund(true)
+    try {
+      await createRefundRequest({
+        order: refundTarget.id,
+        reason_category: refundForm.reason_category,
+        description: refundForm.description.trim(),
+        amount: refundForm.amount || refundTarget.total_amount,
+      })
+      toast.success(`Refund request submitted for Order #${refundTarget.id}.`)
+      setRefundTarget(null)
+      setRefundForm({ reason_category: 'damaged', description: '', amount: '' })
+      reloadOrders()
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to submit refund request.')
+    } finally {
+      setSubmittingRefund(false)
     }
   }
 
@@ -178,21 +220,71 @@ export default function OrderHistory() {
                           Payment
                         </p>
                         <p className={styles.infoValue}>Cash on Delivery</p>
+                        {order.product_subtotal && (
+                          <p style={{ fontSize: '0.82rem', color: '#475569', marginTop: 4 }}>
+                            Subtotal: ₹{parseFloat(order.product_subtotal).toFixed(2)}
+                          </p>
+                        )}
+                        {order.delivery_distance_meters > 0 && (
+                          <p style={{ fontSize: '0.82rem', color: '#475569' }}>
+                            Distance: {order.delivery_distance_meters >= 1000
+                              ? `${(order.delivery_distance_meters / 1000).toFixed(2)} km`
+                              : `${order.delivery_distance_meters} m`}
+                          </p>
+                        )}
+                        <p style={{ fontSize: '0.82rem', color: '#475569' }}>
+                          Delivery: {Number(order.delivery_charge || 0) === 0
+                            ? 'FREE'
+                            : `₹${parseFloat(order.delivery_charge).toFixed(2)}`}
+                        </p>
+                        {Number(order.free_delivery_discount || 0) > 0 && (
+                          <p style={{ fontSize: '0.82rem', color: '#059669' }}>
+                            Free Delivery Discount: -₹{parseFloat(order.free_delivery_discount).toFixed(2)}
+                          </p>
+                        )}
                         {order.coupon && (
                           <p className={styles.couponTag}>🎁 Coupon: {order.coupon.code} – ₹{parseFloat(order.discount_amount || 0).toFixed(0)} off</p>
                         )}
                       </div>
                     </div>
 
+                    {order.cancellations?.length > 0 && (
+                      <div style={{ marginTop: 12, padding: 10, borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', fontSize: '0.84rem' }}>
+                        <strong>Cancellation History</strong>
+                        {order.cancellations.map(c => (
+                          <div key={c.id} style={{ marginTop: 4, color: '#7F1D1D' }}>
+                            [{c.status.toUpperCase()}] {c.reason} • {new Date(c.created_at).toLocaleString('en-IN')}
+                            {c.review_note ? ` — Note: ${c.review_note}` : ''}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {order.refunds?.length > 0 && (
+                      <div style={{ marginTop: 12, padding: 10, borderRadius: 8, background: '#EFF6FF', border: '1px solid #BFDBFE', fontSize: '0.84rem' }}>
+                        <strong>Refund Requests</strong>
+                        {order.refunds.map(r => (
+                          <div key={r.id} style={{ marginTop: 4, color: '#1E3A8A' }}>
+                            #{r.id} ({r.reason_category}) — ₹{parseFloat(r.amount).toFixed(2)} — <strong>{r.status.toUpperCase()}</strong>
+                            {r.admin_note ? ` • ${r.admin_note}` : ''}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
                     <div className={styles.orderFooter}>
                       <div className={styles.totalRow}>
-                        <span>Order Total</span>
-                        <span className={styles.totalAmt}>₹{parseFloat(order.total_amount).toFixed(0)}</span>
+                        <span>Final Payable Amount</span>
+                        <span className={styles.totalAmt}>₹{parseFloat(order.total_amount).toFixed(2)}</span>
                       </div>
-                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                        {order.status === 'pending' && (
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                        {(order.status === 'pending' || (order.status === 'confirmed' && order.allow_cancellation_after_confirmation)) && (
                           <button
-                            onClick={e => { e.stopPropagation(); handleCancelOrder(order.id) }}
+                            onClick={e => {
+                              e.stopPropagation()
+                              setCancelTarget(order)
+                              setCancelReason('')
+                            }}
                             disabled={cancellingId === order.id}
                             style={{
                               padding: '8px 14px',
@@ -208,7 +300,32 @@ export default function OrderHistory() {
                               gap: '6px'
                             }}
                           >
-                            {cancellingId === order.id ? 'Cancelling...' : '✕ Cancel Order'}
+                            {order.status === 'confirmed' ? '✕ Request Cancellation' : '✕ Cancel Order'}
+                          </button>
+                        )}
+                        {(order.status === 'delivered' || order.status === 'cancelled') && (
+                          <button
+                            onClick={e => {
+                              e.stopPropagation()
+                              setRefundTarget(order)
+                              setRefundForm({
+                                reason_category: order.status === 'cancelled' ? 'cancelled_prepaid' : 'damaged',
+                                description: '',
+                                amount: String(order.total_amount),
+                              })
+                            }}
+                            style={{
+                              padding: '8px 14px',
+                              borderRadius: '8px',
+                              border: '1px solid #2563EB',
+                              background: '#EFF6FF',
+                              color: '#2563EB',
+                              fontWeight: 600,
+                              fontSize: '0.85rem',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            ↩ Request Refund
                           </button>
                         )}
                         <button className={styles.receiptBtn}
@@ -226,8 +343,85 @@ export default function OrderHistory() {
             )
           })}
         </div>
+
+        {cancelTarget && (
+          <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 }}>
+            <form onSubmit={handleCancelSubmit} style={{ background: '#fff', borderRadius: 14, padding: 24, maxWidth: 420, width: '100%' }}>
+              <h3 style={{ marginTop: 0 }}>
+                {cancelTarget.status === 'confirmed' ? `Request Cancellation for Order #${cancelTarget.id}` : `Cancel Order #${cancelTarget.id}`}
+              </h3>
+              <p style={{ fontSize: '0.88rem', color: '#475569' }}>
+                Please provide a reason for cancelling this order.
+              </p>
+              <textarea
+                rows={3}
+                value={cancelReason}
+                onChange={e => setCancelReason(e.target.value)}
+                placeholder="Reason for cancellation..."
+                required
+                style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #CBD5E1', marginBottom: 14 }}
+              />
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                <button type="button" onClick={() => setCancelTarget(null)} style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid #CBD5E1', background: '#fff' }}>
+                  Close
+                </button>
+                <button type="submit" disabled={cancellingId === cancelTarget.id} style={{ padding: '8px 16px', borderRadius: 8, border: 'none', background: '#EF4444', color: '#fff', fontWeight: 600 }}>
+                  {cancellingId === cancelTarget.id ? 'Submitting...' : 'Confirm Cancellation'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {refundTarget && (
+          <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 }}>
+            <form onSubmit={handleRefundSubmit} style={{ background: '#fff', borderRadius: 14, padding: 24, maxWidth: 440, width: '100%' }}>
+              <h3 style={{ marginTop: 0 }}>Request Refund for Order #{refundTarget.id}</h3>
+              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 4 }}>Issue Category</label>
+              <select
+                value={refundForm.reason_category}
+                onChange={e => setRefundForm(f => ({ ...f, reason_category: e.target.value }))}
+                style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid #CBD5E1', marginBottom: 12 }}
+              >
+                <option value="damaged">Damaged Product</option>
+                <option value="incorrect">Incorrect Product</option>
+                <option value="missing">Missing Product</option>
+                <option value="cancelled_prepaid">Cancelled Prepaid Order</option>
+                <option value="other">Other</option>
+              </select>
+              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 4 }}>Refund Amount (₹)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="1"
+                max={refundTarget.total_amount}
+                value={refundForm.amount}
+                onChange={e => setRefundForm(f => ({ ...f, amount: e.target.value }))}
+                required
+                style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid #CBD5E1', marginBottom: 12 }}
+              />
+              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 4 }}>Description</label>
+              <textarea
+                rows={3}
+                value={refundForm.description}
+                onChange={e => setRefundForm(f => ({ ...f, description: e.target.value }))}
+                placeholder="Describe the issue..."
+                required
+                style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #CBD5E1', marginBottom: 14 }}
+              />
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                <button type="button" onClick={() => setRefundTarget(null)} style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid #CBD5E1', background: '#fff' }}>
+                  Close
+                </button>
+                <button type="submit" disabled={submittingRefund} style={{ padding: '8px 16px', borderRadius: 8, border: 'none', background: '#2563EB', color: '#fff', fontWeight: 600 }}>
+                  {submittingRefund ? 'Submitting...' : 'Submit Refund Request'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
       </main>
-      
+      <Footer />
     </div>
   )
 }

@@ -5,6 +5,46 @@ import Footer from '../components/Footer'
 import ProductCard from '../components/ProductCard'
 import styles from './ProductSelection.module.css'
 
+
+
+async function fetchAllProducts(params = {}) {
+  let allProducts = []
+  let requestParams = { ...params }
+  const visitedPages = new Set()
+
+  while (true) {
+    const response = await getProducts(requestParams)
+    const data = response?.data
+
+    // API pagination ഇല്ലെങ്കിൽ
+    if (Array.isArray(data)) {
+      return [...allProducts, ...data]
+    }
+
+    const pageProducts = normalizeArray(data)
+    allProducts = [...allProducts, ...pageProducts]
+
+    // Next page ഇല്ലെങ്കിൽ stop
+    if (!data?.next) break
+
+    // Avoid repeated pages
+    if (visitedPages.has(data.next)) break
+    visitedPages.add(data.next)
+
+    // Read next page parameters (page or offset)
+    const nextUrl = new URL(data.next, window.location.origin)
+    requestParams = {
+      ...params,
+      ...Object.fromEntries(nextUrl.searchParams.entries())
+    }
+  }
+
+  return allProducts
+}
+
+
+
+
 function normalizeArray(data) {
   if (!data) return []
   if (Array.isArray(data)) return data
@@ -83,20 +123,22 @@ export default function ProductSelection() {
 
 
 
+  
   const fetchData = useCallback(async () => {
     try {
       setLoading(true)
       setError('')
-
-      const [prodRes, catRes] = await Promise.all([
-        getProducts(),
+    
+      const [allProducts, catRes] = await Promise.all([
+        fetchAllProducts(),
         getCategories(),
       ])
-
-      setProducts(normalizeArray(prodRes?.data))
+    
+      setProducts(allProducts)
       setCategories(normalizeArray(catRes?.data))
+    
     } catch (err) {
-      console.error(err)
+      console.error('Product loading error:', err)
       setError('Unable to load products. Please ensure the backend server is running.')
       setProducts([])
       setCategories([])
@@ -104,6 +146,7 @@ export default function ProductSelection() {
       setLoading(false)
     }
   }, [])
+
 
 
   useEffect(() => {
@@ -151,8 +194,11 @@ export default function ProductSelection() {
       setLoading(true)
       setError('')
 
-      const response = await getProducts(slug ? { category: slug } : {})
-      setProducts(normalizeArray(response?.data))
+      const allProducts = await fetchAllProducts(
+        slug ? { category: slug } : {}
+      )
+
+      setProducts(allProducts)
     } catch (err) {
       console.error(err)
       setProducts([])

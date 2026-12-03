@@ -9,6 +9,9 @@ import AddProduct from '../components/AddProduct'
 import styles from './AdminDashboard.module.css'
 import DeliveryCashHandover from '../components/DeliveryCashHandover'
 import AdminCredits from './AdminCredits'
+import ShopDeliverySettingsPanel from '../components/ShopDeliverySettingsPanel'
+import AdminPoliciesPanel from '../components/AdminPoliciesPanel'
+import CancellationsRefundsPanel from '../components/CancellationsRefundsPanel'
 
 
 
@@ -376,6 +379,26 @@ export default function AdminDashboard() {
           >
             📊 Reports
           </button>
+          <button
+            className={`${styles.tabBtn} ${tab === 'delivery-settings' ? styles.tabBtnActive : ''}`}
+            onClick={() => setTab('delivery-settings')}
+          >
+            🚚 Delivery Settings
+          </button>
+          <button
+            className={`${styles.tabBtn} ${tab === 'cancellations-refunds' ? styles.tabBtnActive : ''}`}
+            onClick={() => setTab('cancellations-refunds')}
+          >
+            ↩ Cancellations &amp; Refunds
+          </button>
+          {(user?.is_superuser || user?.role === 'admin') && (
+            <button
+              className={`${styles.tabBtn} ${tab === 'policies' ? styles.tabBtnActive : ''}`}
+              onClick={() => setTab('policies')}
+            >
+              📜 Policy Management
+            </button>
+          )}
 
         </div>
 
@@ -388,6 +411,18 @@ export default function AdminDashboard() {
 
         {!loading && tab === 'credits' && (
           <AdminCredits />
+        )}
+
+        {!loading && tab === 'delivery-settings' && (
+          <ShopDeliverySettingsPanel />
+        )}
+
+        {!loading && tab === 'cancellations-refunds' && (
+          <CancellationsRefundsPanel />
+        )}
+
+        {!loading && tab === 'policies' && (user?.is_superuser || user?.role === 'admin') && (
+          <AdminPoliciesPanel />
         )}
 
         {/* ================= OVERVIEW TAB ================= */}

@@ -57,6 +57,7 @@ export default function OrderDelivery() {
   const navigate = useNavigate()
   const toast = useToast()
   const [deliveryCharge, setDeliveryCharge] = useState(null)
+  const [deliveryInfo, setDeliveryInfo] = useState(null)
   const [deliveryChargeLoading, setDeliveryChargeLoading] = useState(false)
   const [deliveryChargeError, setDeliveryChargeError] = useState('')
 
@@ -420,48 +421,43 @@ useEffect(() => {
       !cartItems.length
     ) {
       setDeliveryCharge(null)
+      setDeliveryInfo(null)
       return
     }
 
     let cancelled = false
 
     const fetchDeliveryCharge = async () => {
-
       setDeliveryChargeLoading(true)
       setDeliveryChargeError('')
 
       try {
-
         const response = await getDeliveryChargePreview({
           latitude: locationCoords.lat,
           longitude: locationCoords.lng,
-
-          product_ids: cartItems.map(item => item.id)
+          items: cartItems.map(item => ({
+            product_id: item.id,
+            quantity: item.cartQty || 1,
+          })),
         })
 
         if (!cancelled) {
-          setDeliveryCharge(
-            Number(response.data.delivery_charge)
-          )
+          setDeliveryCharge(Number(response.data.delivery_charge))
+          setDeliveryInfo(response.data)
         }
-
       } catch (error) {
-
         if (!cancelled) {
           setDeliveryCharge(null)
-
+          setDeliveryInfo(null)
           setDeliveryChargeError(
             error.response?.data?.error ||
             'Unable to calculate delivery charge.'
           )
         }
-
       } finally {
-
         if (!cancelled) {
           setDeliveryChargeLoading(false)
         }
-
       }
     }
 
@@ -470,7 +466,6 @@ useEffect(() => {
     return () => {
       cancelled = true
     }
-
   }, [locationConfirmed, locationCoords, cartItems])
   const grandTotal = Math.max(0,subtotal - discount) + Number(deliveryCharge || 0)
 
@@ -1056,14 +1051,20 @@ useEffect(() => {
           {/* Order total */}
           <div className={styles.orderSummaryCard}>
             <div className={styles.summaryTotalRow}>
-              <span>Product Total:</span>
+              <span>Product Subtotal:</span>
               <span>₹ {subtotal.toFixed(2)}</span>
             </div>
 
-            <div className={styles.summaryTotalRow}>
-              <span>Discount:</span>
-              <span>- ₹ {discount.toFixed(2)}</span>
-            </div>
+            {deliveryInfo?.distance_meters !== undefined && (
+              <div className={styles.summaryTotalRow}>
+                <span>Delivery Distance:</span>
+                <span>
+                  {deliveryInfo.distance_km >= 1
+                    ? `${deliveryInfo.distance_km} km`
+                    : `${deliveryInfo.distance_meters} m`}
+                </span>
+              </div>
+            )}
 
             <div className={styles.summaryTotalRow}>
               <span>Delivery Charge:</span>
@@ -1078,21 +1079,49 @@ useEffect(() => {
                     : '--'}
               </span>
             </div>
-                
+
+            {Number(deliveryInfo?.free_delivery_discount || 0) > 0 && (
+              <div className={styles.summaryTotalRow} style={{ color: '#059669' }}>
+                <span>
+                  Free Delivery Discount
+                  {deliveryInfo.free_delivery_reason === 'distance'
+                    ? ' (Within Free Distance)'
+                    : ' (Order Threshold Met)'}:
+                </span>
+                <span>- ₹ {Number(deliveryInfo.free_delivery_discount).toFixed(2)}</span>
+              </div>
+            )}
+
+            {discount > 0 && (
+              <div className={styles.summaryTotalRow}>
+                <span>Coupon Discount:</span>
+                <span>- ₹ {discount.toFixed(2)}</span>
+              </div>
+            )}
+
             {deliveryChargeError && (
-              <p style={{ color: 'red' }}>
+              <p style={{ color: '#DC2626', fontWeight: 600, fontSize: '0.9rem', margin: '8px 0' }}>
                 {deliveryChargeError}
               </p>
             )}
 
             <div className={styles.summaryTotalRow}>
-              <span>Total to Pay:</span>
-          
+              <span>Final Payable Amount:</span>
+
               <span>
                 ₹ {grandTotal.toFixed(2)}
               </span>
             </div>
-          
+
+            <p style={{ fontSize: '0.78rem', color: '#64748B', margin: '8px 0 12px', lineHeight: 1.5 }}>
+              By placing this order, you agree to our{' '}
+              <a href="/policies/terms-and-conditions" target="_blank" rel="noreferrer">Terms &amp; Conditions</a>,{' '}
+              <a href="/policies/privacy-policy" target="_blank" rel="noreferrer">Privacy Policy</a>,{' '}
+              <a href="/policies/cancellation" target="_blank" rel="noreferrer">Cancellation Policy</a>,{' '}
+              <a href="/policies/return-refund" target="_blank" rel="noreferrer">Refund Policy</a>, and{' '}
+              <a href="/policies/shipping-delivery" target="_blank" rel="noreferrer">Delivery Information</a>.
+            </p>
+
             <button
               type="submit"
               className={styles.placeOrderBtn}
@@ -1105,7 +1134,7 @@ useEffect(() => {
             >
               {submitting ? 'Placing Order...' : 'Place Order'}
             </button>
-            
+
           </div>
         </form>
       </main>

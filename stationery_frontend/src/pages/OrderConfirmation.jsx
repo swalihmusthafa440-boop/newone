@@ -64,9 +64,41 @@ export default function OrderConfirmation() {
                 <span className={styles.metaLabel}>Order ID:</span>
                 <span className={styles.metaVal}>#{order.id}</span>
               </div>
+              {order.product_subtotal !== undefined && order.product_subtotal !== null && (
+                <div className={styles.metaRow}>
+                  <span className={styles.metaLabel}>Product Subtotal:</span>
+                  <span className={styles.metaVal}>₹ {parseFloat(order.product_subtotal).toFixed(2)}</span>
+                </div>
+              )}
+              {order.delivery_distance_meters > 0 && (
+                <div className={styles.metaRow}>
+                  <span className={styles.metaLabel}>Delivery Distance:</span>
+                  <span className={styles.metaVal}>
+                    {order.delivery_distance_meters >= 1000
+                      ? `${(order.delivery_distance_meters / 1000).toFixed(2)} km`
+                      : `${order.delivery_distance_meters} m`}
+                  </span>
+                </div>
+              )}
               <div className={styles.metaRow}>
-                <span className={styles.metaLabel}>Total Amount:</span>
-                <span className={styles.metaVal}>₹ {Math.round(parseFloat(order.total_amount || 0))}</span>
+                <span className={styles.metaLabel}>Delivery Charge:</span>
+                <span className={styles.metaVal}>
+                  {Number(order.delivery_charge || 0) === 0
+                    ? 'FREE'
+                    : `₹ ${parseFloat(order.delivery_charge).toFixed(2)}`}
+                </span>
+              </div>
+              {Number(order.free_delivery_discount || 0) > 0 && (
+                <div className={styles.metaRow}>
+                  <span className={styles.metaLabel}>Free Delivery Discount:</span>
+                  <span className={styles.metaVal} style={{ color: '#059669' }}>
+                    - ₹ {parseFloat(order.free_delivery_discount).toFixed(2)}
+                  </span>
+                </div>
+              )}
+              <div className={styles.metaRow}>
+                <span className={styles.metaLabel}>Final Payable Amount:</span>
+                <span className={styles.metaVal}>₹ {parseFloat(order.total_amount || 0).toFixed(2)}</span>
               </div>
               <div className={styles.metaRow}>
                 <span className={styles.metaLabel}>Payment:</span>

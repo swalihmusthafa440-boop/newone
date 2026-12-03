@@ -122,5 +122,26 @@ export const getNotifications = () =>
 export const markNotificationRead = (notificationId) =>
   api.patch(`/notifications/${notificationId}/read/`)
 
+/* Delivery Settings & Store Location */
+export const getDeliverySettings = () => api.get('/delivery-settings/')
+export const updateDeliverySettings = (data) => api.patch('/delivery-settings/', data)
+export const getAdminAllDeliverySettings = () => api.get('/admin/delivery-settings/')
+export const getStoreLocation = () => api.get('/auth/store/location/')
+export const updateStoreLocation = (data) => api.patch('/auth/store/location/', data)
+
+/* Order Cancellation & Refunds */
+export const cancelOrder = (orderId, reason) =>
+  api.post(`/orders/${orderId}/cancel/`, { reason })
+export const getCancellations = () => api.get('/cancellations/')
+export const reviewCancellation = (id, decision, review_note = '') =>
+  api.patch(`/cancellations/${id}/review/`, { decision, review_note })
+export const getRefunds = () => api.get('/refunds/')
+export const createRefundRequest = (data) => api.post('/refunds/', data)
+export const updateRefundRequest = (id, data) => api.patch(`/refunds/${id}/`, data)
+
+/* Policy Management */
+export const getPolicies = () => api.get('/policies/')
+export const getPolicy = (slug) => api.get(`/policies/${slug}/`)
+export const updatePolicy = (slug, data) => api.patch(`/policies/${slug}/`, data)
 
 export default api

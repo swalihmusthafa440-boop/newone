@@ -131,8 +131,22 @@ export default function CartPage() {
 
             {/* Bottom Total & Checkout Bar */}
             <div className={styles.checkoutBar}>
+              <div style={{ fontSize: '0.82rem', color: '#475569', marginBottom: '8px', lineHeight: 1.4 }}>
+                {totalAmount < 50 ? (
+                  <span style={{ color: '#DC2626', fontWeight: 600 }}>
+                    Minimum order amount is ₹50. Add ₹{(50 - totalAmount).toFixed(0)} more to checkout.
+                  </span>
+                ) : (
+                  <span>
+                    Delivery charges are calculated at checkout based on road distance.{' '}
+                    <a href="/policies/shipping-delivery" style={{ color: '#2563EB', textDecoration: 'underline' }}>
+                      Delivery Info
+                    </a>
+                  </span>
+                )}
+              </div>
               <div className={styles.totalRow}>
-                <span className={styles.totalLabel}>Total price :</span>
+                <span className={styles.totalLabel}>Product Subtotal :</span>
                 <span className={styles.totalValue}>₹ {Math.round(totalAmount)}</span>
               </div>
               <button

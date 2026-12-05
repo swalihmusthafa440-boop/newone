@@ -134,7 +134,7 @@ export default function CartPage() {
               <div style={{ fontSize: '0.82rem', color: '#475569', marginBottom: '8px', lineHeight: 1.4 }}>
                 {totalAmount < 50 ? (
                   <span style={{ color: '#DC2626', fontWeight: 600 }}>
-                    Minimum order amount is ₹50. Add ₹{(50 - totalAmount).toFixed(0)} more to checkout.
+                    Minimum order amount is ₹100. Add ₹{(100 - totalAmount).toFixed(0)} more to checkout.
                   </span>
                 ) : (
                   <span>

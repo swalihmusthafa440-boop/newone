@@ -352,7 +352,7 @@ class StoreDeliverySettings(models.Model):
     minimum_order_amount = models.DecimalField(
         max_digits=10,
         decimal_places=2,
-        default=Decimal('50.00'),
+        default=Decimal('100.00'),
     )
     distance_min_order_threshold_meters = models.PositiveIntegerField(default=1000)
     distance_based_min_order_amount = models.DecimalField(
